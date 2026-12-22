@@ -1,0 +1,121 @@
+{
+  "_说明": {
+    "使用方法": "复制本文件为 investigator.exe 同目录下的 config.json，填写顶层 llm 的 API key、端点和模型。已有 config.json 时按需合并字段。程序只在启动时读取配置，修改后须重启。",
+    "格式": "本文件是标准 JSON，不支持 // 或 /* */ 注释。_说明、_方言示例及其中的说明字段仅供阅读，加载器会忽略它们，保留或删除均可。Windows 路径中的反斜杠写成双反斜杠。",
+    "切换模型": "将 _方言示例 中选中条目的 llm 对象完整复制到顶层 llm；仅修改示例不会切换服务。endpoint、model、dialect、密钥和 Token 预算须匹配同一个实际服务。",
+    "示例范围": "默认顶层使用项目已测试的 Workbuddy 配置形状，API key 留空。其它示例按官方接入文档和当前客户端适配给出，未逐一进行在线调用验证；模型权限、地域、套餐、参数支持和窗口大小以你的实际部署为准。",
+    "请求参数": "这里只能设置下列已实现的配置项。额外添加 thinking、enable_thinking、temperature、extra_body 等字段不会透传给模型；思考字段由 dialect 固定装配。服务须支持 Chat Completions、工具调用、usage.prompt_tokens 和所选思考及流式参数。",
+    "数值": "Token、比例和秒数使用非负整数，须能表示为 uint32_t（0 至 4294967295）；working_context_tokens 必须大于 0。建议预算和时限使用正整数，eviction_trigger_percent 使用 1 至 100。客户端不替你查询模型上限。",
+    "auto_mode": "可选布尔值 true / false，省略默认 false；本模板显式设为 true。true：调查脚本直接执行，处置脚本经独立风险判定，仅明确低危自动执行，其余转人工审批。false：脚本执行均须人工批准。",
+    "investigation_only": "可选布尔值 true / false，省略默认 false；本模板设为 true，仅调查，不转入处置阶段。false：允许提交完整处置方案并由分析员显式批准后进入处置阶段；auto_mode 只决定执行层的脚本审批，不替代方案批准。",
+    "initial_command": "可选字符串，省略或空字符串表示没有初始命令；有内容时主任务按该指令调查，无内容时按整体调查目标开始。两者均在主机基线和四方向材料装配后首次请求模型。示例：重点检查最近出现的异常外联进程。",
+    "script_timeout_seconds": "可选非负整数，单位秒，默认 600；脚本工具未显式指定 timeout_seconds 时使用该值。建议大于 0；0 表示立即检查超时，不表示无限等待。"
+  },
+  "llm": {
+    "_说明": {
+      "endpoint": "必填字符串，Chat Completions API 基址，填写服务给出的协议、主机及路径前缀；不要包含 /chat/completions，客户端会自动追加。接受结尾斜杠。不是网页聊天地址，也不是 /responses 或 Ollama 原生 /api/chat 地址。",
+      "api_key": "可选字符串，默认空字符串；非空时发送 Authorization: Bearer <api_key>，只填密钥或访问令牌本身，不加 Bearer 前缀。Workbuddy 填访问令牌；本机无鉴权的 Ollama 可留空。模板不包含真实凭据。",
+      "model": "必填字符串，服务实际接受的模型 ID，不是界面显示名称。Workbuddy 示例为 auto；其余见 _方言示例。模型必须支持工具调用和该方言的请求参数。",
+      "dialect": "必填字符串，可选 deepseek / qwen / glm / ollama / workbuddy，区分大小写。决定思考字段、输出上限字段和特定请求头；不等同于模型品牌，也不会自动探测服务能力。",
+      "stream": "可选布尔值 true / false；workbuddy 省略默认 true，其余方言默认 false。true 使用 SSE 流式响应，false 使用单个 JSON 响应。除 Workbuddy 外，流式请求还发送 stream_options.include_usage=true，服务须支持。",
+      "reasoning_effort": "可选字符串，默认 high。客户端不限定枚举：deepseek、qwen 原样写入请求顶层，glm 写入 thinking.reasoning_effort；ollama 和 workbuddy 不发送此项。可选值须以具体模型及服务文档为准，不能假定各方言通用。",
+      "max_output_tokens": "必填非负整数，单次回复输出 Token 上限，建议大于 0 且不超过模型限制。qwen 请求字段为 max_completion_tokens，其余为 max_tokens。思考 Token 是否计入上限由服务决定；增加此值不会增加模型上下文窗口。",
+      "working_context_tokens": "必填正整数，活跃上下文的 Token 预算，不是模型总窗口，也不会改变服务端窗口。按模型总窗口的 80% 设置；顶层示例 800000 对应 1M=1000000 tokens 的总窗口。四方向首轮投影合计占此活跃预算的 20%。",
+      "eviction_trigger_percent": "可选非负整数，默认 80，建议 1 至 100。上一轮 input_tokens 占 working_context_tokens 活跃预算的比例达到此百分比时，在下一轮发送前尝试压缩历史；800000 活跃预算与 80 对应 640000 tokens 触发。首轮不预估，没有可压缩材料时照常发送。",
+      "call_timeout_seconds": "可选非负整数，单位秒，默认 300，建议大于 0。DNS、连接、发送阶段各使用约四分之一，接收阶段约四分之三，向上取整且至少一秒；这是传输阶段超时基数，不是整次模型调用的总时长上限。"
+    },
+    "endpoint": "https://www.workbuddy.cn/v2",
+    "api_key": "",
+    "model": "auto",
+    "dialect": "workbuddy",
+    "stream": true,
+    "reasoning_effort": "high",
+    "max_output_tokens": 8192,
+    "working_context_tokens": 800000,
+    "eviction_trigger_percent": 80,
+    "call_timeout_seconds": 300
+  },
+  "auto_mode": true,
+  "investigation_only": true,
+  "initial_command": "",
+  "script_timeout_seconds": 600,
+  "_方言示例": {
+    "workbuddy": {
+      "_说明": "本项目已测试的入口和模型选择形状。填写自己的访问令牌；可用模型由账号权限决定。客户端发送 X-Product: WorkBuddy 和 X-Model-ID 请求头，不发送 reasoning_effort；此项即使写入配置也不生效。",
+      "llm": {
+        "endpoint": "https://www.workbuddy.cn/v2",
+        "api_key": "",
+        "model": "auto",
+        "dialect": "workbuddy",
+        "stream": true,
+        "max_output_tokens": 8192,
+        "working_context_tokens": 800000,
+        "eviction_trigger_percent": 80,
+        "call_timeout_seconds": 300
+      }
+    },
+    "deepseek": {
+      "_说明": "DeepSeek 官方 Chat Completions 接入示例；填写自己的 API key。客户端固定启用 thinking.type=enabled 并在顶层发送 reasoning_effort。官方当前思考档位为 low / high / max，具体模型可能有兼容映射；示例使用 high。",
+      "_官方文档": "https://api-docs.deepseek.com/guides/thinking_mode/",
+      "llm": {
+        "endpoint": "https://api.deepseek.com",
+        "api_key": "",
+        "model": "deepseek-flash",
+        "dialect": "deepseek",
+        "stream": true,
+        "reasoning_effort": "high",
+        "max_output_tokens": 8192,
+        "working_context_tokens": 131072,
+        "eviction_trigger_percent": 80,
+        "call_timeout_seconds": 300
+      }
+    },
+    "qwen": {
+      "_说明": "阿里云百炼 OpenAI 兼容接入示例；将 endpoint 中的 {WorkspaceId} 替换为自己的空间 ID，并按实际地域和套餐核对基址与密钥。Coding Plan 的基址示例为 https://coding.dashscope.aliyuncs.com/v1，须使用对应套餐密钥与模型。客户端固定发送 enable_thinking=true、preserve_thinking=true、顶层 reasoning_effort 和 max_completion_tokens。示例 qwen3.8-max 的原生思考档位为 low / medium / xhigh，high 兼容映射为 xhigh；其它模型按其文档设置。",
+      "_官方文档": "https://help.aliyun.com/zh/model-studio/qwen-api-via-openai-chat-completions",
+      "llm": {
+        "endpoint": "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+        "api_key": "",
+        "model": "qwen3.8-max",
+        "dialect": "qwen",
+        "stream": true,
+        "reasoning_effort": "high",
+        "max_output_tokens": 8192,
+        "working_context_tokens": 131072,
+        "eviction_trigger_percent": 80,
+        "call_timeout_seconds": 300
+      }
+    },
+    "glm": {
+      "_说明": "智谱 Chat Completions 配置形状示例；填写自己的 API key，按账号实际模型和套餐选择端点。当前客户端固定发送 thinking.type=enabled、thinking.clear_thinking=false，并把 reasoning_effort 放在 thinking 对象内。官方当前文档将 reasoning_effort 放在请求顶层；直接连接前须核对服务是否兼容本程序的嵌套参数位置，本示例不代表已验证直连。glm-5.3 的思考档位为 low / high / max，其它模型另查文档。",
+      "_官方文档": "https://docs.bigmodel.cn/cn/guide/capabilities/thinking.md",
+      "llm": {
+        "endpoint": "https://open.bigmodel.cn/api/paas/v4",
+        "api_key": "",
+        "model": "glm-5.3",
+        "dialect": "glm",
+        "stream": true,
+        "reasoning_effort": "high",
+        "max_output_tokens": 8192,
+        "working_context_tokens": 131072,
+        "eviction_trigger_percent": 80,
+        "call_timeout_seconds": 300
+      }
+    },
+    "ollama": {
+      "_说明": "本机 Ollama 的 OpenAI 兼容接口示例。先在运行 Investigator 的同一台主机启动 Ollama 并安装所填模型；若服务在其它机器，替换 127.0.0.1。model 必须与本机已安装的模型 ID 一致且支持工具调用。当前客户端读取 reasoning 思考字段，不发送 reasoning_effort 或 think；模型的思考默认行为和实际窗口在 Ollama 端配置。修改 working_context_tokens 不会修改服务端上下文。",
+      "_官方文档": "https://docs.ollama.com/api/openai-compatibility",
+      "llm": {
+        "endpoint": "http://127.0.0.1:11434/v1",
+        "api_key": "",
+        "model": "qwen3:8b",
+        "dialect": "ollama",
+        "stream": false,
+        "max_output_tokens": 8192,
+        "working_context_tokens": 32768,
+        "eviction_trigger_percent": 80,
+        "call_timeout_seconds": 300
+      }
+    }
+  }
+}

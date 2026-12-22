@@ -1,0 +1,8 @@
+/config.json
+**/config.json
+/build/
+/results/
+/temp/
+__pycache__/
+*.pyc
+*.pyo

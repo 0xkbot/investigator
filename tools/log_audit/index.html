@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Investigator · 日志审计</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23153c52'/%3E%3Ctext x='12' y='24' fill='%237dd3fc' font-size='24'%3EI%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body data-view="events">
+  <header class="app-header">
+    <div class="brand"><span class="brand-icon" aria-hidden="true">I</span><div><strong>Investigator</strong><span class="subtitle">日志审计工作台</span></div></div>
+    <div class="actions">
+      <button id="focus-view" class="quiet" aria-pressed="false">聚焦详情</button>
+      <button id="refresh">刷新日志</button>
+      <button id="export" class="primary">导出审计记录</button>
+      <details class="utilities"><summary>更多</summary><div class="utility-menu"><button id="system">系统日志</button><button id="diagnostics">解析问题</button></div></details>
+    </div>
+  </header>
+  <div id="notice" role="status" aria-live="polite" hidden></div>
+  <details id="run-overview" class="run-overview" open>
+    <summary>运行概览<span id="run-summary"></span></summary>
+    <div class="sourcebar"><span id="source">正在读取日志…</span><span id="loaded"></span></div>
+    <section id="metrics" aria-label="日志统计"></section>
+  </details>
+  <div class="workspace-toolbar">
+    <label class="task-picker">当前任务<select id="task-select" aria-label="当前任务"><option value="">全部任务</option></select></label>
+    <nav class="view-switch" aria-label="工作区视图"><button id="view-events" aria-pressed="true">过程记录</button><button id="view-detail" aria-pressed="false">审计详情</button></nav>
+  </div>
+  <main>
+    <aside class="panel tasks-panel"><div class="panel-heading"><h2>任务</h2><span id="task-count"></span></div><nav id="tasks" aria-label="任务选择"></nav><div class="aside-footer"><p>提示用于定位审计重点。结论与证据质量由人工核对。</p></div></aside>
+    <section class="panel events-panel"><div class="panel-heading"><h2>过程记录</h2><span id="event-count"></span></div><div class="filters"><label>全文搜索<input id="search" type="search" placeholder="思考、参数、回执、调用 ID…"></label><div class="filter-row"><label>事件<select id="kind"><option value="llm_turn">LLM 请求与结果</option><option value="llm_response">模型回复</option><option value="all">全部事件</option><option value="llm_input">初始输入</option><option value="llm_request">模型请求</option><option value="human">人工操作</option><option value="parse_error">解析错误</option></select></label><label>工具<select id="tool"><option value="">全部工具</option></select></label></div><div class="filter-row"><label>审计提示<select id="flag"><option value="">全部提示</option><option value="attention">需要关注</option></select></label><label>审核标记<select id="review-filter"><option value="">全部标记</option><option value="pending">待审</option><option value="approved">通过</option><option value="followup">需跟进</option></select></label></div></div><div id="events" aria-label="事件列表"></div><div class="pagination"><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></div></section>
+    <section class="panel detail-panel" aria-label="审计详情"><div id="detail"><div class="empty">选择一条记录开始审计</div></div></section>
+  </main>
+  <dialog id="modal"><div class="panel-heading"><h2 id="modal-title"></h2><button id="close-modal" aria-label="关闭">关闭</button></div><input id="modal-search" type="search" placeholder="搜索当前内容" aria-label="搜索当前内容"><p id="modal-count" class="muted"></p><div id="modal-content"></div></dialog>
+  <script src="/vendor/markdown-it.min.js" defer></script>
+  <script src="/app.js" defer></script>
+</body>
+</html>

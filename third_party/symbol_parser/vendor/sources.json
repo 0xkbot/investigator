@@ -1,0 +1,29 @@
+[
+  {
+    "name": "pcre2",
+    "url": "https://codeload.github.com/PCRE2Project/pcre2/tar.gz/refs/tags/pcre2-10.45",
+    "version": "10.45"
+  },
+  {
+    "name": "utf8proc",
+    "url": "https://codeload.github.com/JuliaStrings/utf8proc/tar.gz/refs/tags/v2.10.0",
+    "version": "2.10.0"
+  },
+  {
+    "name": "llvm-demangle",
+    "version": "20.1.8",
+    "url": "https://github.com/llvm/llvm-project/tree/llvmorg-20.1.8/llvm"
+  },
+  {
+    "name": "dnmd",
+    "version": "51ebc20877e938def61e9ed6a1820a4ce857c958",
+    "url": "https://github.com/AaronRobinsonMSFT/DNMD/tree/51ebc20877e938def61e9ed6a1820a4ce857c958"
+  },
+  {
+    "name": "marisa",
+    "version": "0.3.1",
+    "url": "https://codeload.github.com/s-yata/marisa-trie/tar.gz/refs/tags/v0.3.1",
+    "sha256": "986ed5e2967435e3a3932a8c95980993ae5a196111e377721f0849cad4e807f3",
+    "license": "BSD-2-Clause"
+  }
+]

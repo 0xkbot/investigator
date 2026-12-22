@@ -1,0 +1,9 @@
+{
+  "analyst_revision": "2beebb74cd2cb26c6104bc2eaba838d8866cbe56",
+  "packages": {
+    "wordfreq": "3.1.1",
+    "wordninja": "2.0.0",
+    "tldextract": "5.3.2"
+  },
+  "unicode": "15.0.0"
+}
