@@ -2,7 +2,7 @@
 
 <img src="assets/investigator.svg" alt="" width="80">
 
-<h1>Investigator</h1>
+<h1>Investigator（测试版）</h1>
 
 <p><strong>面向 Windows 主机现场取证与入侵调查的 AI 应急响应工具</strong></p>
 <p>现场采集 · 线索追踪 · 证据关联 · 中文调查报告 · 人工授权处置</p>
@@ -10,7 +10,7 @@
 [![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4)](#运行要求)
 [![C++23](https://img.shields.io/badge/C%2B%2B-23-00599C?logo=cplusplus&logoColor=white)](#从源码构建)
 
-[项目介绍](#项目介绍) · [功能特性](#功能特性) · [调查覆盖](#调查覆盖) · [工作流程](#工作流程) · [快速开始](#快速开始) · [调查产物与复盘](#调查产物与复盘)
+[项目介绍](#项目介绍) · [功能特性](#功能特性) · [调查覆盖](#调查覆盖) · [工作流程](#工作流程) · [界面预览](#界面预览) · [快速开始](#快速开始) · [调查产物与复盘](#调查产物与复盘)
 
 </div>
 
@@ -25,6 +25,10 @@
 Agent 可以沿进程树追查启动来源，结合浏览器下载记录和文件执行痕迹还原时间线，再查看服务、计划任务和注册表启动项，判断该程序能否自动启动。你可以随时补充线索，或在收到报告后回看工具结果、继续追问。
 
 [**快速开始 →**](#快速开始) · [模型配置](docs/modules/config.md) · [终端操作](docs/modules/console.md)
+
+[![调查报告中关于服务映像缺失的发现、证据和推断](assets/readme/screenshots/report.png)](assets/readme/screenshots/report.png)
+
+<p align="center"><sub>日志审计工作台 · 查看服务映像缺失的调查依据和仍待核实的问题。点击图片查看原图。</sub></p>
 
 ## 功能特性
 
@@ -69,7 +73,26 @@ flowchart TD
 
 只有调查发现入侵事件且仍需遏制、根除或恢复时，才提出处置方案；普通基线缺口与常规加固机会不构成处置依据。处置阶段保留调查与复核能力，分析员也可继续讨论、修订并重新批准方案。任务与阶段的完整规则见 [agent 文档](docs/modules/agent.md)。
 
+## 界面预览
+
+点击截图可查看原图。终端画面来自 Windows 11 实机组件测试，通过 xterm.js 回放终端输出。本次测试未连接模型，报告和审计画面使用此前的实机调查记录。
+
+| 现场调查 | 终端操作 |
+|:---:|:---:|
+| [![查询 Windows 时间服务配置和系统文件签名](assets/readme/screenshots/terminal.png)](assets/readme/screenshots/terminal.png) | [![按 F1 查看任务切换和报告审阅快捷键](assets/readme/screenshots/help.png)](assets/readme/screenshots/help.png) |
+| 查看注册表和文件签名的查询结果 | 按 `F1` 查看常用快捷键 |
+| **终端报告回放** | **工具调用与回执** |
+| [![在终端回看服务映像缺失的调查结论](assets/readme/screenshots/review.png)](assets/readme/screenshots/review.png) | [![在审计工作台查看事件日志查询参数与返回结果](assets/readme/screenshots/logs.png)](assets/readme/screenshots/logs.png) |
+| 阅读调查事实、推断和待核实事项 | 对照查询条件和实际返回的记录数 |
+
+[![在日志审计工作台切换任务并查看安全日志采集范围](assets/readme/screenshots/context.png)](assets/readme/screenshots/context.png)
+
+<p align="center"><sub>调查背景 · 按任务查看安全日志的采集范围和每小时事件异常统计。</sub></p>
+
 ## 快速开始
+
+> [!IMPORTANT]
+> Investigator 目前处于测试阶段。即使开启仅调查模式，采集工具和脚本仍可能改变主机状态。首次使用建议在测试环境中运行，并将 `auto_mode` 设为 `false`，逐次审阅脚本。
 
 ### 运行要求
 
